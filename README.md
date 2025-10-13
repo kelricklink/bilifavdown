@@ -43,9 +43,9 @@ pip install -r requirements.txt
 
 ### 2. Docker安装
 
-1. 构建Docker镜像：
+1. 拉取官方镜像：
 ```bash
-docker build -t bilifavdown .
+docker pull kelriclink/bilifavdow:v3.5
 ```
 
 2. 运行容器：
@@ -57,7 +57,7 @@ docker run -d \
   -v $(pwd)/downloads:/app/downloads \
   -e AUTO_DOWNLOAD=true \
   -e INTERVAL_HOURS=6 \
-  bilifavdown
+  kelriclink/bilifavdow:v3.5
 
 # 手动下载模式
 docker run -d \
@@ -65,7 +65,7 @@ docker run -d \
   -v $(pwd)/config:/app/config \
   -v $(pwd)/downloads:/app/downloads \
   -e AUTO_DOWNLOAD=false \
-  bilifavdown
+  kelriclink/bilifavdow:v3.5
 ```
 
 ## 配置说明
@@ -133,7 +133,7 @@ docker run -d \
   -v $(pwd)/downloads:/app/downloads \
   -e AUTO_DOWNLOAD=true \
   -e INTERVAL_HOURS=6 \
-  bilifavdown
+  kelriclink/bilifavdow:v3.5
 
 # 手动下载模式
 docker run -d \
@@ -141,7 +141,7 @@ docker run -d \
   -v $(pwd)/config:/app/config \
   -v $(pwd)/downloads:/app/downloads \
   -e AUTO_DOWNLOAD=false \
-  bilifavdown
+  kelriclink/bilifavdow:v3.5
 ```
 
 ## 目录结构
