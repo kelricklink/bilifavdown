@@ -1,54 +1,250 @@
 # bilifavdown
 
-bilifavdown 是一个用于下载哔哩哔哩收藏夹内容的工具。
+bilifavdown 是一个用于下载哔哩哔哩收藏夹内容的工具。支持自动下载、多收藏夹管理、最高画质下载等功能。
 
-## 功能
+## 功能特点
 
-- 下载哔哩哔哩收藏夹中的视频。
-- 支持批量下载。
-- 自定义下载路径。
+- 支持下载哔哩哔哩收藏夹中的视频
+- 自动选择最高画质版本
+- 支持多收藏夹管理
+- 自动跳过已下载内容
+- 支持Docker部署
+- 支持定时自动下载
+- 智能文件名处理
+- 自动重试机制
+- 支持412错误处理
+- 使用SQLite数据库存储下载历史记录
 
-## 安装
+## 系统要求
 
-1. 克隆此仓库：
-    ```bash
-    git clone https://github.com/kevin/bilifavdown.git
-    ```
+- Python 3.9+
+- FFmpeg
+- 足够的磁盘空间
+
+## 安装方法
+
+### 1. 直接安装
+
+1. 克隆仓库：
+```bash
+git clone https://github.com/yourusername/bilifavdown.git
+cd bilifavdown
+```
+
 2. 安装依赖：
-    ```bash
-    cd bilifavdown
-    pip install -r requirements.txt
-    ```
+```bash
+pip install -r requirements.txt
+```
+
+3. 安装FFmpeg：
+- Windows: 下载 [FFmpeg](https://www.gyan.dev/ffmpeg/builds/) 并添加到系统PATH
+- Linux: `sudo apt install ffmpeg` 或 `sudo yum install ffmpeg`
+- macOS: `brew install ffmpeg`
+
+### 2. Docker安装
+
+1. 构建Docker镜像：
+```bash
+docker build -t bilifavdown .
+```
+
+2. 运行容器：
+```bash
+# 自动下载模式
+docker run -d \
+  --name bilifavdown \
+  -v $(pwd)/config:/app/config \
+  -v $(pwd)/downloads:/app/downloads \
+  -e AUTO_DOWNLOAD=true \
+  -e INTERVAL_HOURS=6 \
+  bilifavdown
+
+# 手动下载模式
+docker run -d \
+  --name bilifavdown \
+  -v $(pwd)/config:/app/config \
+  -v $(pwd)/downloads:/app/downloads \
+  -e AUTO_DOWNLOAD=false \
+  bilifavdown
+```
+
+## 配置说明
+
+在 `config/config.json` 中配置：
+
+```json
+{
+    "cookies": "你的B站cookies",
+    "save_path": "./downloads",
+    "auto_download": true,
+    "interval_hours": 6,
+    "ffmpeg_path": "ffmpeg",
+    "request_interval": 3,
+    "max_retries": 3,
+    "max_title_length": 80,
+    "max_filename_length": 240,
+    "upname_max_length": 10,
+    "folder_history": true,
+    "retry_412_max": 3,
+    "retry_412_delay": 120,
+    "target_folders": [],
+    "history_db": "./config/download_history.db"
+}
+```
+
+### 配置项说明
+
+- `cookies`: B站登录cookies（必填）
+- `save_path`: 下载保存路径
+- `auto_download`: 是否启用自动下载
+- `interval_hours`: 自动下载间隔（小时）
+- `request_interval`: 请求间隔（秒）
+- `max_retries`: 下载失败重试次数
+- `max_title_length`: 标题最大长度
+- `max_filename_length`: 文件名最大长度
+- `upname_max_length`: UP主名称最大长度
+- `folder_history`: 是否按收藏夹记录下载历史
+- `retry_412_max`: 412错误最大重试次数
+- `retry_412_delay`: 412错误重试等待时间（秒）
+- `target_folders`: 指定要下载的收藏夹ID列表
+- `history_db`: 下载历史记录数据库文件路径
 
 ## 使用方法
 
-1. 配置哔哩哔哩账号 Cookies：  
-    在项目目录下的 `config` 文件夹中找到 `config.json` 文件，并添加以下内容：  
-    ```json
-    {
-        "cookies": "你的Cookies"
-    }
-    ```
+### 1. 直接运行
 
-2. 使用 Docker 构建并运行：  
-    如果需要使用 Docker，可以按照以下步骤操作：  
-    - 构建 Docker 镜像：  
-        ```bash
-        docker build -t bilifavdown .
-        ```
-    - 运行容器并挂载配置文件和下载目录：  
-        ```bash
-        docker run -v $(pwd)/config:/app/config -v $(pwd)/downloads:/app/downloads bilifavdown
-            ```  
-              默认情况下，Docker 容器会每 6 小时自动运行一次下载任务。
+```bash
+python bili_downloader.py
+```
 
-              请确保 `config` 文件夹中的 `config.json` 文件已正确配置，例如：  
-              ```json
-              {
-                "cookies": "",
-                "save_path": "./downloads",
-                "auto_download": true,
-              }
-              ```
-这三个是最关键的配置，cookies是用于验证下载，save_path用于配置下载目录，auto_downlanded用于配置是否启用最高画质自动下载,具体其他配置可以参考config文件夹下的文件,如果使用docker部署的话则下载目录默认使用dockerloads就可以了
-注意如果您发现有段时间不能下载了那就请更新cookies文件
+定时运行（每6小时执行一次）：
+
+```bash
+python scheduler.py
+```
+
+### 2. Docker运行
+
+```bash
+# 自动下载模式
+docker run -d \
+  --name bilifavdown \
+  -v $(pwd)/config:/app/config \
+  -v $(pwd)/downloads:/app/downloads \
+  -e AUTO_DOWNLOAD=true \
+  -e INTERVAL_HOURS=6 \
+  bilifavdown
+
+# 手动下载模式
+docker run -d \
+  --name bilifavdown \
+  -v $(pwd)/config:/app/config \
+  -v $(pwd)/downloads:/app/downloads \
+  -e AUTO_DOWNLOAD=false \
+  bilifavdown
+```
+
+## 目录结构
+
+```
+bilifavdown/
+├── bili_downloader.py    # 主程序
+├── scheduler.py          # 定时任务
+├── migrate_history.py    # 历史记录迁移脚本
+├── requirements.txt      # Python依赖
+├── Dockerfile           # Docker配置
+├── config/              # 配置目录
+│   ├── config.json      # 配置文件
+│   └── download_history.db  # 下载历史数据库
+└── downloads/           # 下载目录
+```
+
+## 注意事项
+
+1. 请确保配置文件中的cookies有效
+2. 下载目录需要有足够的磁盘空间
+3. 建议适当设置请求间隔，避免被限制
+4. 如果使用Docker，确保挂载目录有正确的权限
+5. 文件名长度限制：
+   - 标题最大长度：80字符（`max_title_length`）
+   - UP主名称最大长度：10字符（`upname_max_length`）
+   - 总文件名最大长度：240字符（`max_filename_length`）
+6. 临时文件说明：
+   - 临时文件保存在temp目录下
+   - 临时文件命名格式：`{bvid}_{cid}_v.m4s`（视频）和`{bvid}_{cid}_a.m4s`（音频）
+   - 下载完成后会自动清理临时文件
+   - 建议定期检查temp目录，确保没有残留的临时文件
+
+## 常见问题
+
+1. 无法获取视频信息
+   - 检查cookies是否有效
+   - 检查网络连接
+   - 适当增加请求间隔
+
+2. 下载失败
+   - 检查磁盘空间
+   - 检查网络连接
+   - 查看日志信息
+   - 检查文件名长度
+
+3. 视频无法播放
+   - 确保FFmpeg正确安装
+   - 检查视频文件完整性
+   - 检查文件权限
+
+4. 权限问题
+   - 确保挂载目录有正确的权限
+   - 检查目录所有权
+   - 检查文件系统权限
+
+## 历史记录迁移
+
+如果你之前使用的是JSON格式的历史记录，可以使用迁移脚本将数据迁移到新的SQLite数据库：
+
+```bash
+python migrate_history.py
+```
+
+迁移脚本会：
+1. 读取现有的 `config/download_history.json` 文件
+2. 创建新的SQLite数据库 `config/download_history.db`
+3. 将所有历史记录迁移到数据库中
+4. 备份原JSON文件为 `config/download_history.json.backup`
+
+## 更新日志
+
+### v1.5 (2025-01-XX)
+- 将历史记录存储从JSON文件改为SQLite数据库
+- 提供历史记录迁移脚本
+- 优化数据库查询性能
+- 改进历史记录管理逻辑
+
+### v1.4 (2025-05-03)
+- 优化文件名生成逻辑，解决文件名过长问题
+  - 限制标题最大长度为100字符
+  - 限制分P名称最大长度为10字符
+  - 限制UP主名称最大长度为8字符
+  - 限制总文件名最大长度为180字符
+- 优化临时文件命名和管理
+  - 简化临时文件命名格式
+  - 改进临时文件清理机制
+- 改进错误处理和重试机制
+- 添加412错误处理
+- 优化Docker配置
+- 改进日志记录
+
+### v1.0 (2025-03-13)
+- 初始版本发布
+- 支持基本下载功能
+- 支持Docker部署
+- 支持自动下载
+- 支持HDR视频下载
+
+## 许可证
+
+MIT License
+
+## 贡献
+
+欢迎提交Issue和Pull Request

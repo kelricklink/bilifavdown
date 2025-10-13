@@ -14,25 +14,35 @@ COPY bili_downloader.py scheduler.py ./
 
 # 安装Python依赖
 RUN pip install --no-cache-dir \
-    requests \
-    apscheduler \
-    tqdm \
-    python-dotenv
+    requests>=2.31.0 \
+    tqdm>=4.66.1 \
+    urllib3>=2.1.0 \
+    APScheduler==3.10.1
 
-# 创建必要的目录结构（不再持久化temp目录）
+# 创建必要的目录结构
 RUN mkdir -p \
     /app/downloads \
     /app/config \
-    /app/temp  # 临时目录仅在容器内部使用
+    /app/temp \
+    && chmod -R 777 /app/downloads \
+    && chmod -R 777 /app/config \
+    && chmod -R 777 /app/temp
 
-# 设置卷映射（仅保留需要持久化的目录）
+# 设置环境变量
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    TZ=Asia/Shanghai \
+    AUTO_DOWNLOAD=true \
+    INTERVAL_HOURS=6 \
+    REQUEST_INTERVAL=3 \
+    MAX_RETRIES=3 \
+    RETRY_412_MAX=3 \
+    RETRY_412_DELAY=120
+
+# 设置卷映射
 VOLUME ["/app/downloads", "/app/config"]
 
-# 设置默认环境变量
-ENV AUTO_DOWNLOAD=true
-ENV INTERVAL_HOURS=6
-
-# 启动命令（根据环境变量选择模式）
+# 启动命令
 CMD ["sh", "-c", \
     "if [ \"$AUTO_DOWNLOAD\" = \"true\" ]; then \
         python scheduler.py; \

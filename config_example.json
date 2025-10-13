@@ -1,0 +1,31 @@
+{
+  "cookies": "your_bilibili_cookies_here",
+  "save_path": "./downloads",
+  "ffmpeg_path": "ffmpeg",
+  "request_interval": 2.5,
+  "max_retries": 3,
+  "history_db": "./config/download_history.db",
+  "temp_dir": "./temp",
+  "max_title_length": 80,
+  "max_filename_length": 240,
+  "upname_max_length": 10,
+  "auto_download": false,
+  "interval_hours": 6,
+  "target_folders": [],
+  
+  "comment": "新增的智能请求间隔配置",
+  "video_info_interval": 3.0,
+  "quality_info_interval": 2.0,
+  "media_url_interval": 2.5,
+  "download_interval": 1.0,
+  "error_backoff_factor": 1.5,
+  
+  "interval_explanations": {
+    "request_interval": "基础请求间隔（秒）",
+    "video_info_interval": "获取视频信息时的间隔（秒）",
+    "quality_info_interval": "获取清晰度信息时的间隔（秒）",
+    "media_url_interval": "获取媒体URL时的间隔（秒）",
+    "download_interval": "下载之间的间隔（秒）",
+    "error_backoff_factor": "错误后的退避因子（倍数）"
+  }
+}

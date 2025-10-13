@@ -1,0 +1,21 @@
+# Virtual envs and caches
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.DS_Store
+
+# Logs
+*.log
+
+# Runtime data and downloads
+downloads/
+temp/
+
+# Sensitive config and local DB
+config/
+
+# Editor/IDE
+.vscode/
+.idea/
